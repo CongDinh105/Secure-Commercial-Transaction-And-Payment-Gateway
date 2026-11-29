@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS users (
 	role TEXT NOT NULL DEFAULT 'buyer',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 	updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY(id)
-
+    PRIMARY KEY(id),
     CONSTRAINT valid_role CHECK (role in ('buyer', 'seller'))
 );

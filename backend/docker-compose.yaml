@@ -11,6 +11,7 @@ services:
       - application_zone
     depends_on:
       - user-service
+      - auth-service
     restart: unless-stopped
 
   user-service:
@@ -28,6 +29,49 @@ services:
     depends_on:
       user-db:
         condition: service_healthy
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: ./services/auth
+    container_name: tmb-auth-service
+    env_file:
+      - .env
+    environment:
+      AUTH_DB_HOST: auth-db
+      AUTH_DB_PORT: "5432"
+      USER_GRPC_ADDRESS: user-service:9090
+    networks:
+      - application_zone
+      - data_zone
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+    restart: unless-stopped
+
+  auth-db:
+    image: postgres:18-alpine
+    container_name: tmb-auth-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${AUTH_DB_DB:?Set AUTH_DB_DB in backend/.env}
+      POSTGRES_USER: ${AUTH_DB_USER:?Set AUTH_DB_USER in backend/.env}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in backend/.env}
+    ports:
+      - "5434:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql
+      - ./services/auth/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    networks:
+      - data_zone
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 
   user-db:
@@ -64,3 +108,4 @@ networks:
 
 volumes:
   user_db_data:
+  auth_db_data:

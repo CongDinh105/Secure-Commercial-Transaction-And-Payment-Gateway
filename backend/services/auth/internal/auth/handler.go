@@ -18,7 +18,31 @@ func NewHandler(service *Service) http.Handler {
 	m.HandleFunc("POST /auth/login", h.login)
 	m.HandleFunc("POST /auth/refresh", h.refresh)
 	m.HandleFunc("POST /auth/logout", h.logout)
+	m.HandleFunc("GET /auth/validate", h.validate)
 	return m
+}
+
+// validate is intended for the API gateway's auth subrequest. It returns only
+// verified claims in headers so the gateway can forward them to services.
+func (h *Handler) validate(w http.ResponseWriter, r *http.Request) {
+	token := ""
+	if c, err := r.Cookie("access_token"); err == nil {
+		token = c.Value
+	}
+	if token == "" {
+		if value := r.Header.Get("Authorization"); strings.HasPrefix(value, "Bearer ") {
+			token = strings.TrimSpace(strings.TrimPrefix(value, "Bearer "))
+		}
+	}
+	claims, err := h.service.ValidateAccess(token)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "invalid or missing access token")
+		return
+	}
+	w.Header().Set("X-Auth-Subject", claims.Sub)
+	w.Header().Set("X-Auth-Email", claims.Email)
+	w.Header().Set("X-Auth-Role", claims.Role)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 type credentials struct {

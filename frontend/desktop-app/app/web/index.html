@@ -47,13 +47,27 @@
     </section>
 
     <section id="dashboard-page" class="dashboard" aria-labelledby="dashboard-title" hidden>
-      <div>
-        <p class="eyebrow">Your account</p>
-        <h1 id="dashboard-title">Dashboard</h1>
-        <p class="intro-copy">You’re signed in. Your dashboard is ready for future updates.</p>
+      <div class="dashboard-head">
+        <div><p class="eyebrow">The market</p><h1 id="dashboard-title">Good things, ready to order</h1><p id="dashboard-copy" class="intro-copy">Pick items from the shelf and place an order in a few clicks.</p></div>
+        <button id="logout-button" class="secondary" type="button">Sign out</button>
       </div>
-      <button id="logout-button" class="secondary" type="button">Sign out</button>
+      <nav class="page-nav" aria-label="Store pages">
+        <a href="#products" class="page-link" data-page="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10l1-6h12l1 6M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Products</span></a>
+        <a href="#orders" class="page-link" data-page="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21zM9 8h6M9 12h6M9 16h3"/></svg><span>Orders</span></a>
+      </nav>
       <p id="dashboard-message" class="message" role="status" aria-live="polite"></p>
+      <section id="products-page" class="store-page" aria-labelledby="products-title">
+       <div class="products-layout">
+        <div class="product-browser">
+        <div class="section-heading"><div><p class="eyebrow">Fresh from the shelf</p><h2 id="products-title">Products</h2></div><button id="refresh-products" class="secondary small-button" type="button">Refresh</button></div>
+        <details class="product-create"><summary>＋ Add a product</summary><form id="product-form" class="product-form"><label for="product-name">Product name</label><input id="product-name" name="name" maxlength="200" placeholder="e.g. Red notebook" required><label for="product-price">Price (VND)</label><input id="product-price" name="price" type="number" min="1" step="1" placeholder="25000" required><label for="product-stock">Starting stock</label><input id="product-stock" name="stock" type="number" min="0" step="1" value="1" required><button id="product-submit" class="primary" type="submit">Add product</button><p class="form-hint">Product creation requires a seller account.</p></form></details>
+        <div class="shelf"><div id="product-list" class="product-grid" aria-live="polite"></div><div class="shelf-board" aria-hidden="true"></div></div>
+        <p id="products-empty" class="empty-state" hidden>No products to show yet. Check back after the seller adds some.</p>
+        </div>
+        <section class="card cart-card" aria-labelledby="cart-title"><div class="section-heading"><div><p class="eyebrow">Your selection</p><h2 id="cart-title">Order basket</h2></div><span id="cart-count" class="count-pill">0 items</span></div><div id="cart-items" class="cart-items"><p class="muted">Your basket is empty. Add something from the shelf.</p></div><div class="cart-total"><span>Estimated total</span><strong id="cart-total">₫0</strong></div><button id="place-order" class="primary" type="button" disabled>Place order</button></section>
+       </div>
+      </section>
+      <section id="orders-page" class="store-page orders-panel" aria-labelledby="orders-title" hidden><div class="section-heading"><div><p class="eyebrow">Past purchases</p><h2 id="orders-title">Your orders</h2></div><button id="refresh-orders" class="secondary small-button" type="button">Refresh</button></div><div id="orders-list" class="orders-list"></div></section>
     </section>
     <footer><span>Secure account access</span></footer>
   </main>

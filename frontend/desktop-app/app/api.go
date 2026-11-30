@@ -22,6 +22,36 @@ type APIClient struct {
 	expiresAt   time.Time
 }
 
+type Product struct {
+	ID          string `json:"id"`
+	ProductName string `json:"product_name"`
+	Currency    string `json:"currency"`
+	Price       int64  `json:"price"`
+	Stock       int32  `json:"stock"`
+}
+
+type OrderItemInput struct {
+	ProductID string `json:"product_id"`
+	Quantity  int32  `json:"quantity"`
+}
+
+type OrderItem struct {
+	ProductID   string `json:"product_id"`
+	ProductName string `json:"product_name"`
+	Quantity    int32  `json:"quantity"`
+	UnitPrice   int64  `json:"unit_price"`
+	Currency    string `json:"currency"`
+}
+
+type Order struct {
+	ID          string      `json:"id"`
+	Status      string      `json:"status"`
+	TotalAmount int64       `json:"total_amount"`
+	Currency    string      `json:"currency"`
+	CreatedAt   time.Time   `json:"created_at"`
+	Items       []OrderItem `json:"items"`
+}
+
 func NewAPIClient(baseURL string, client *http.Client) *APIClient {
 	return &APIClient{baseURL: strings.TrimRight(baseURL, "/"), http: client}
 }
@@ -73,6 +103,86 @@ func (c *APIClient) Logout(ctx context.Context) error {
 	c.expiresAt = time.Time{}
 	c.mu.Unlock()
 	return err
+}
+
+func (c *APIClient) Products(ctx context.Context) ([]Product, error) {
+	var products []Product
+	err := c.requestJSON(ctx, http.MethodGet, "/api/products", nil, false, &products)
+	return products, err
+}
+
+func (c *APIClient) CreateProduct(ctx context.Context, name string, price int64, stock int32) (Product, error) {
+	var product Product
+	err := c.requestJSON(ctx, http.MethodPost, "/api/products", map[string]any{
+		"product_name": strings.TrimSpace(name), "currency": "VND", "price": price, "stock": stock,
+	}, true, &product)
+	return product, err
+}
+
+func (c *APIClient) CreateOrder(ctx context.Context, items []OrderItemInput) (Order, error) {
+	var order Order
+	err := c.requestJSON(ctx, http.MethodPost, "/api/orders", map[string]any{"items": items}, true, &order)
+	return order, err
+}
+
+func (c *APIClient) Orders(ctx context.Context) ([]Order, error) {
+	var orders []Order
+	err := c.requestJSON(ctx, http.MethodGet, "/api/orders", nil, true, &orders)
+	return orders, err
+}
+
+func (c *APIClient) CancelOrder(ctx context.Context, id string) (Order, error) {
+	var order Order
+	err := c.requestJSON(ctx, http.MethodPatch, "/api/orders/"+id+"/status", map[string]string{"status": "cancelled"}, true, &order)
+	return order, err
+}
+
+func (c *APIClient) requestJSON(ctx context.Context, method, path string, body any, auth bool, out any) error {
+	var payload io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return err
+		}
+		payload = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, payload)
+	if err != nil {
+		return err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if auth {
+		c.mu.Lock()
+		token := c.accessToken
+		c.mu.Unlock()
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("could not reach backend: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		var apiErr struct {
+			Error string `json:"error"`
+		}
+		_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&apiErr)
+		if apiErr.Error == "" {
+			apiErr.Error = http.StatusText(resp.StatusCode)
+		}
+		return fmt.Errorf("%s", apiErr.Error)
+	}
+	if out == nil {
+		return nil
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(out); err != nil {
+		return fmt.Errorf("could not read backend response: %w", err)
+	}
+	return nil
 }
 
 func (c *APIClient) EnsureSession(ctx context.Context) (bool, error) {

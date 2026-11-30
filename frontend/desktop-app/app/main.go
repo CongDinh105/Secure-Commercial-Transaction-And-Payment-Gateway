@@ -50,6 +50,16 @@ func (a *App) Logout() error { return a.api.Logout(a.ctx) }
 // EnsureSession refreshes the in-memory access token when it is close to expiry.
 func (a *App) EnsureSession() (bool, error) { return a.api.EnsureSession(a.ctx) }
 
+func (a *App) Products() ([]Product, error) { return a.api.Products(a.ctx) }
+func (a *App) CreateProduct(name string, price int64, stock int32) (Product, error) {
+	return a.api.CreateProduct(a.ctx, name, price, stock)
+}
+func (a *App) CreateOrder(items []OrderItemInput) (Order, error) {
+	return a.api.CreateOrder(a.ctx, items)
+}
+func (a *App) Orders() ([]Order, error)             { return a.api.Orders(a.ctx) }
+func (a *App) CancelOrder(id string) (Order, error) { return a.api.CancelOrder(a.ctx, id) }
+
 func main() {
 	app, err := NewApp()
 	if err != nil {

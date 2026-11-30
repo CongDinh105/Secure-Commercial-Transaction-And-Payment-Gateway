@@ -1,0 +1,37 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f2933;
+  background: #f5f6f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 360px; min-height: 100vh; }
+.shell { width: min(100% - 48px, 1040px); min-height: 100vh; margin: auto; display: flex; flex-direction: column; }
+.topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e3e6e8; }
+.brand { color: #263b4a; font-size: 17px; font-weight: 650; letter-spacing: -.3px; text-decoration: none; }
+.environment, .eyebrow { color: #687681; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.auth-layout { flex: 1; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(320px, 420px); gap: 72px; align-items: center; padding: 68px 7%; }
+h1 { margin: 10px 0 12px; font-size: clamp(30px, 4vw, 40px); line-height: 1.15; letter-spacing: -1.1px; font-weight: 620; }
+.intro-copy { max-width: 370px; color: #66727c; font-size: 15px; line-height: 1.65; }
+.card { padding: 28px; border: 1px solid #e0e4e7; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgb(28 44 56 / 4%); }
+.tabs { display: flex; gap: 24px; margin-bottom: 25px; border-bottom: 1px solid #e7eaec; }
+.tab { padding: 0 0 12px; color: #76818a; font-size: 14px; text-decoration: none; border-bottom: 2px solid transparent; }
+.tab.active { color: #243d4d; border-color: #476a7e; font-weight: 600; }
+.form { display: grid; gap: 9px; }
+label { margin-top: 5px; color: #35434d; font-size: 13px; font-weight: 550; }
+input { width: 100%; height: 43px; padding: 0 12px; border: 1px solid #d9dfe3; border-radius: 6px; color: #1f2933; background: #fff; font: inherit; font-size: 14px; }
+input::placeholder { color: #9aa4ab; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #a9c4d2; outline-offset: 2px; }
+.primary, .secondary { min-height: 43px; margin-top: 12px; padding: 0 16px; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.primary { color: white; border: 1px solid #34596d; background: #34596d; }
+.primary:hover { background: #29495b; }
+.primary:disabled { opacity: .65; cursor: wait; }
+.secondary { color: #34434d; border: 1px solid #ccd4d9; background: white; }
+.message { min-height: 20px; margin: 13px 0 0; color: #a13b34; font-size: 13px; line-height: 1.5; }
+.message.success { color: #34704d; }
+.dashboard { flex: 1; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 8px 24px; padding: 60px 7%; }
+.dashboard .message { grid-column: 1 / -1; }
+footer { padding: 20px 0; color: #879199; font-size: 12px; border-top: 1px solid #e3e6e8; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) { .shell { width: min(100% - 32px, 500px); } .auth-layout { grid-template-columns: 1fr; gap: 24px; padding: 44px 0; } .intro-copy { margin-bottom: 0; } .card { padding: 22px; } }

@@ -12,6 +12,8 @@ services:
     depends_on:
       - user-service
       - auth-service
+      - product-service
+      - order-service
     restart: unless-stopped
 
   user-service:
@@ -49,6 +51,89 @@ services:
         condition: service_healthy
       user-service:
         condition: service_started
+    restart: unless-stopped
+
+  product-service:
+    build:
+      context: ./services/product
+    container_name: tmb-product-service
+    env_file:
+      - .env
+    environment:
+      PRODUCT_DB_HOST: product-db
+      PRODUCT_DB_PORT: "5432"
+    networks:
+      - application_zone
+      - data_zone
+    depends_on:
+      product-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./services/order
+    container_name: tmb-order-service
+    env_file:
+      - .env
+    environment:
+      ORDER_DB_HOST: order-db
+      ORDER_DB_PORT: "5432"
+      PRODUCT_GRPC_ADDRESS: product-service:9090
+    networks:
+      - application_zone
+      - data_zone
+    depends_on:
+      order-db:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    restart: unless-stopped
+
+  product-db:
+    image: postgres:18-alpine
+    container_name: tmb-product-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${PRODUCT_DB_DB:?Set PRODUCT_DB_DB in backend/.env}
+      POSTGRES_USER: ${PRODUCT_DB_USER:?Set PRODUCT_DB_USER in backend/.env}
+      POSTGRES_PASSWORD: ${PRODUCT_DB_PASSWORD:?Set PRODUCT_DB_PASSWORD in backend/.env}
+    ports:
+      - "5435:5432"
+    volumes:
+      - product_db_data:/var/lib/postgresql
+      - ./services/product/migrations/001-init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    networks:
+      - data_zone
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  order-db:
+    image: postgres:18-alpine
+    container_name: tmb-order-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${ORDER_DB_DB:?Set ORDER_DB_DB in backend/.env}
+      POSTGRES_USER: ${ORDER_DB_USER:?Set ORDER_DB_USER in backend/.env}
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD:?Set ORDER_DB_PASSWORD in backend/.env}
+    ports:
+      - "5436:5432"
+    volumes:
+      - order_db_data:/var/lib/postgresql
+      - ./services/order/migrations/001-init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    networks:
+      - data_zone
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 
   auth-db:
@@ -109,3 +194,5 @@ networks:
 volumes:
   user_db_data:
   auth_db_data:
+  product_db_data:
+  order_db_data:

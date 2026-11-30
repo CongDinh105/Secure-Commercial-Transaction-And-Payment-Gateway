@@ -4,7 +4,13 @@
 
 Với mức độ này, app mới chỉ chạy được, chưa có bất kỳ cơ chế bảo mật nào và hoàn toàn không đáp ứng được đề tài.
 
-```mermaid
+Những nội dung cần được hoàn thành trong giai đoạn này:
+
+### 1. Xây dựng kiến trúc tổng thể với Docker compose
+
+Xây dựng 1 hệ thống backend microservices và 1 desktop frontend. Các service ảo hóa với Docker và quản lý bằng Docker compose. Trong [docker-compose.yaml](./backend/docker-compose.yaml), xây dựng các service và các vùng mạng theo sơ đồ bên dưới:
+
+```
 flowchart TB
     subgraph EXT["external_net — Bên ngoài backend"]
         APP["Desktop app"]
@@ -83,3 +89,19 @@ flowchart TB
     class API_PORT,DB_PORTS,CLI hostAccess
   
 ```
+
+### 2. User service cơ bản
+
+[User service](./backend/services/user/README.md) có các chức năng cơ bản như tạo User mới, lấy email, hashedPassword và role để thực hiện đăng nhập, tạo jwt.
+
+### 3. Auth service cơ bản
+
+[Auth service](./backend/services/auth/README.md) có các chức năng như Login, Logout, và Refresh access token. Đặc biệt là route Validate jwt để gọi từ api-gateway.
+
+### 4. Product service cơ bản
+
+[Product service](./backend/services/product/README.md) có các chức năng như thêm Products mới, lấy thông tin Products và có cơ chế Reverse stock khi làm việc với Order service và Payment servicce.
+
+### 5. Order service cơ bản
+
+[Order service](./backend/services/order/README.md) có các chức năng như tạo đơn hàng, 

@@ -90,6 +90,25 @@ services:
         condition: service_started
     restart: unless-stopped
 
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    container_name: tmb-stripe-cli
+    restart: unless-stopped
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:?STRIPE_SECRET_KEY is required}
+      STRIPE_DEVICE_NAME: local_dev
+    command:
+      - listen
+      - --events
+      - checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed
+      - --forward-to
+      - http://nginx/api/payments/webhook
+    depends_on:
+      - nginx
+    networks:
+      - dmz
+
   product-db:
     image: postgres:18-alpine
     container_name: tmb-product-db

@@ -14,6 +14,7 @@ services:
       - auth-service
       - product-service
       - order-service
+      - payment-service
     restart: unless-stopped
 
   user-service:
@@ -90,6 +91,26 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  payment-service:
+    build:
+      context: ./services/payment
+    container_name: tmb-payment-service
+    env_file:
+      - .env
+    environment:
+      PAYMENT_DB_HOST: payment-db
+      PAYMENT_DB_PORT: "5432"
+      ORDER_GRPC_ADDRESS: order-service:9090
+    networks:
+      - application_zone
+      - data_zone
+    depends_on:
+      payment-db:
+        condition: service_healthy
+      order-service:
+        condition: service_started
+    restart: unless-stopped
+
 
   stripe-cli:
     image: stripe/stripe-cli:latest
@@ -146,6 +167,29 @@ services:
     volumes:
       - order_db_data:/var/lib/postgresql
       - ./services/order/migrations/001-init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    networks:
+      - data_zone
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  payment-db:
+    image: postgres:18-alpine
+    container_name: tmb-payment-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${PAYMENT_DB_DB:?Set PAYMENT_DB_DB in backend/.env}
+      POSTGRES_USER: ${PAYMENT_DB_USER:?Set PAYMENT_DB_USER in backend/.env}
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:?Set PAYMENT_DB_PASSWORD in backend/.env}
+    ports:
+      - "5437:5432"
+    volumes:
+      - payment_db_data:/var/lib/postgresql
+      - ./services/payment/migrations/001-init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
     networks:
       - data_zone
     healthcheck:
@@ -215,3 +259,4 @@ volumes:
   auth_db_data:
   product_db_data:
   order_db_data:
+  payment_db_data:

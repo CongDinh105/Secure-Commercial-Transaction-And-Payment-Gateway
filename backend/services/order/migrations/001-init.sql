@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS orders (
     id UUID PRIMARY KEY DEFAULT uuidv7(),
     user_id UUID NOT NULL,
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'cancelled')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'cancelled')),
     total_amount BIGINT NOT NULL CHECK (total_amount > 0),
     currency VARCHAR(3) NOT NULL DEFAULT 'VND' CHECK (currency = 'VND'),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

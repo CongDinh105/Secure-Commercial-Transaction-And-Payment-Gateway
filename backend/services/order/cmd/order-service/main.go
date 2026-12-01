@@ -37,6 +37,17 @@ func main() {
 		log.Fatalf("configure product connection: %v", err)
 	}
 	defer conn.Close()
+	grpcListener, err := net.Listen("tcp", ":9090")
+	if err != nil {
+		log.Fatalf("listen for gRPC: %v", err)
+	}
+	grpcServer := grpc.NewServer()
+	order.RegisterGRPC(grpcServer, pool)
+	go func() {
+		if err := grpcServer.Serve(grpcListener); err != nil {
+			log.Printf("gRPC server stopped: %v", err)
+		}
+	}()
 	srv := &http.Server{Addr: ":8080", Handler: order.NewHandler(order.NewRepository(pool), order.NewGRPCProductClient(conn))}
 	log.Printf("order service listening on %s", srv.Addr)
 	if err = srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {

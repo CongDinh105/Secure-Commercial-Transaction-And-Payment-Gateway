@@ -9,5 +9,5 @@ FROM alpine:3.21
 RUN adduser -D -H app
 COPY --from=build /out/order-service /usr/local/bin/order-service
 USER app
-EXPOSE 8080
+EXPOSE 8080 9090
 ENTRYPOINT ["/usr/local/bin/order-service"]

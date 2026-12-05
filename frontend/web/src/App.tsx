@@ -1,12 +1,16 @@
-import {BrowserRouter, Route, Routes} from "react-router"
+import {BrowserRouter, Route, Routes} from "react-router-dom"
 import LoginPage from "./pages/LoginPage"
 import RegisterPage from "./pages/RegisterPage"
 import ProductsListingPage from "./pages/ProductsListingPage"
+import Topbar from "./components/Topbar/Topbar"
+import './index.css'
 
 function App() {
   return (
     <>
       <BrowserRouter>
+        <Topbar/>
+
         <Routes>
           {/* public routes */}
           <Route

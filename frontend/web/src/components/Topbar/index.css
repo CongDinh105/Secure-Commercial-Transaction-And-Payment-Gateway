@@ -1,0 +1,36 @@
+.top-bar-wrapper {
+    /* max-width: 100vw; */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: red;
+    color: white;
+}
+
+.webname-wrapper {
+    padding-left: 3em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.navbar-wrapper {
+    /* max-width: 50%; */
+    display: flex;
+    justify-content: space-around;
+    gap: 2em;
+}
+
+.navbar-wrapper a {
+    text-decoration: none;
+    color: white;
+}
+
+.navbar-wrapper a:hover {
+    transform: scale(1.1);
+}
+
+.account-wrapper {
+    padding-right: 2em;
+}
